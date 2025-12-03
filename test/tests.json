@@ -798,5 +798,25 @@
     "code": "let c = 0; for (let i = 0; i < 10; i++) {c++} return c",
     "evalExpect": 10,
     "safeExpect": 10
+  },
+  {
+    "code": "let sum = 0; for (let i = 0; i < 5; i++) { if (i === 2) continue; sum += i; } return sum;",
+    "safeExpect": 8
+  },
+  {
+    "code": "let sum = 0; for (let i = 0; i < 5; i++) { if (i === 2) break; sum += i; } return sum;",
+    "safeExpect": 1
+  },
+  {
+    "code": "let sum = 0, i = 0; while (i < 5) { if (i === 2) { i++; continue; } sum += i; i++; } return sum;",
+    "safeExpect": 8
+  },
+  {
+    "code": "let sum = 0, i = 0; while (i < 5) { if (i === 2) break; sum += i; i++; } return sum;",
+    "safeExpect": 1
+  },
+  {
+    "code": "let x = 0; for (let i = 0; i < 3; i++) { if (i === 0) { x += 1; continue; } x += 2; } return x;",
+    "safeExpect": 5
   }
 ]

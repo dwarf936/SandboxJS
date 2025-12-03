@@ -938,13 +938,13 @@ addOps(
 
 addOps(
   LispType.If,
-  (exec, done, ticks, a: LispItem, b: If, obj, context, scope) => {
-    exec(ticks, valueOrProp(a, context) ? b.t : b.f, scope, context, done);
+  (exec, done, ticks, a: LispItem, b: If, obj, context, scope, bobj, inLoopOrSwitch) => {
+    exec(ticks, valueOrProp(a, context) ? b.t : b.f, scope, context, done, inLoopOrSwitch);
   }
 );
 
-addOps(LispType.InlineIf, (exec, done, ticks, a: LispItem, b: If, obj, context, scope) => {
-  exec(ticks, valueOrProp(a, context) ? b.t : b.f, scope, context, done);
+addOps(LispType.InlineIf, (exec, done, ticks, a: LispItem, b: If, obj, context, scope, bobj, inLoopOrSwitch) => {
+  exec(ticks, valueOrProp(a, context) ? b.t : b.f, scope, context, done, inLoopOrSwitch);
 });
 addOps(LispType.InlineIfCase, (exec, done, ticks, a, b) => done(undefined, new If(a, b)));
 addOps(LispType.IfCase, (exec, done, ticks, a, b) => done(undefined, new If(a, b)));
@@ -1041,30 +1041,31 @@ addOps(
       exec,
       (err, res) => {
         executeTreeWithDone(
-          exec,
-          (e) => {
-            if (e) done(e);
-            else if (err) {
-              const sc: Record<string, unknown> = {};
-              if (exception) sc[exception] = err;
-              executeTreeWithDone(
-                exec,
-                done,
-                ticks,
-                context,
-                catchBody,
-                [new Scope(scope)],
-                inLoopOrSwitch
-              );
-            } else {
-              done(undefined, res);
-            }
-          },
-          ticks,
-          context,
-          finallyBody,
-          [new Scope(scope, {})]
-        );
+            exec,
+            (e) => {
+              if (e) done(e);
+              else if (err) {
+                const sc: Record<string, unknown> = {};
+                if (exception) sc[exception] = err;
+                executeTreeWithDone(
+                  exec,
+                  done,
+                  ticks,
+                  context,
+                  catchBody,
+                  [new Scope(scope)],
+                  inLoopOrSwitch
+                );
+              } else {
+                done(undefined, res);
+              }
+            },
+            ticks,
+            context,
+            finallyBody,
+            [new Scope(scope, {})],
+            inLoopOrSwitch
+          );
       },
       ticks,
       context,
