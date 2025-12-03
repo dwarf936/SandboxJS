@@ -1,5 +1,45 @@
 [
   {
+    "code": "const data = []; return {data}",
+    "evalExpect": {"data": []},
+    "safeExpect": {"data": []}
+  },
+  {
+    "code": "const name = 'test'; const age = 25; return {name, age}",
+    "evalExpect": {"name": "test", "age": 25},
+    "safeExpect": {"name": "test", "age": 25}
+  },
+  {
+    "code": "const obj = {a: 1}; const b = 2; return {obj, b}",
+    "evalExpect": {"obj": {"a": 1}, "b": 2},
+    "safeExpect": {"obj": {"a": 1}, "b": 2}
+  },
+  {
+    "code": "const nested = {x: {y: 3}}; return {nested}",
+    "evalExpect": {"nested": {"x": {"y": 3}}},
+    "safeExpect": {"nested": {"x": {"y": 3}}}
+  },
+  {
+    "code": "const func = () => 42; return {func}",
+    "evalExpect": {"func": "function"},
+    "safeExpect": {"func": "function"}
+  },
+  {
+    "code": "const arr = [1, 2, 3]; const obj = {a: arr}; return {arr, obj}",
+    "evalExpect": {"arr": [1, 2, 3], "obj": {"a": [1, 2, 3]}},
+    "safeExpect": {"arr": [1, 2, 3], "obj": {"a": [1, 2, 3]}}
+  },
+  {
+    "code": "const a = 1; const b = 2; const c = 3; return {a, b, c}",
+    "evalExpect": {"a": 1, "b": 2, "c": 3},
+    "safeExpect": {"a": 1, "b": 2, "c": 3}
+  },
+  {
+    "code": "const x = 'hello'; return {x, y: 'world'}",
+    "evalExpect": {"x": "hello", "y": "world"},
+    "safeExpect": {"x": "hello", "y": "world"}
+  },
+  {
     "code": "`${type}`",
     "evalExpect": "eval",
     "safeExpect": "Sandbox"

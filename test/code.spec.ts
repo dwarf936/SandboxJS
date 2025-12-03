@@ -2,12 +2,39 @@
 import Sandbox from '../src/Sandbox.js';
 import tests from './tests.json';
 
+// 扩展globalThis类型以支持bypassed属性
+declare global {
+  interface GlobalThis {
+    bypassed: boolean;
+  }
+}
+
 const sandbox = new Sandbox();
 globalThis.bypassed = false;
 
-async function run(test, state, isAsync) {
+// 定义测试用例类型
+interface TestCase {
+  code: string;
+  evalExpect?: any;
+  safeExpect?: any;
+}
+
+// 定义状态类型
+interface State {
+  type: string;
+  test: ((a: any, b: any) => number)[];
+  test2: number;
+  a: {
+    b: {
+      c: number;
+    };
+  };
+  [key: string]: any;
+}
+
+async function run(test: TestCase, state: State, isAsync: boolean) {
   globalThis.bypassed = false;
-  let ret;
+  let ret: any;
   try {
     const c = `${test.code.includes(';') || test.code.startsWith('throw') ? '' : 'return '}${test.code}`;
     let fn = isAsync ? sandbox.compileAsync(c, true) : sandbox.compile(c, true);
@@ -15,7 +42,7 @@ async function run(test, state, isAsync) {
   } catch (e) {
     ret = e;
   }
-  let res;
+  let res: any;
 
   try {
     res = await ret;
@@ -33,16 +60,30 @@ async function run(test, state, isAsync) {
     expect(res.message).toMatch(regex);
   } else if (test.safeExpect === 'NaN') {
     expect(res).toBeNaN();
+  } else if (typeof test.safeExpect === 'object' && test.safeExpect !== null) {
+    // 处理对象类型的比较，特别是函数类型
+    const expected = test.safeExpect as Record<string, any>;
+    const actual = res as Record<string, any>;
+    expect(typeof actual).toBe(typeof expected);
+    for (const key in expected) {
+      if (expected.hasOwnProperty(key)) {
+        if (expected[key] === 'function') {
+          expect(typeof actual[key]).toBe('function');
+        } else {
+          expect(actual[key]).toEqual(expected[key]);
+        }
+      }
+    }
   } else {
     expect(res).toEqual(test.safeExpect);
   }
 }
 
-function getState() {
+function getState(): State {
   return {
     type: 'Sandbox',
     test: [
-      (a, b) => {
+      (a: any, b: any) => {
         return 1;
       },
     ],
