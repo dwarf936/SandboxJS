@@ -34,7 +34,14 @@ async function run(test, state, isAsync) {
   } else if (test.safeExpect === 'NaN') {
     expect(res).toBeNaN();
   } else {
-    expect(res).toEqual(test.safeExpect);
+    try {
+      expect(res).toEqual(test.safeExpect);
+    } catch (e) {
+      console.log('Test failed:', test.code);
+      console.log('Expected:', test.safeExpect);
+      console.log('Got:', res);
+      throw e;
+    }
   }
 }
 

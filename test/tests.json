@@ -30,6 +30,36 @@
     "safeExpect": { "aa": 1, "b": 3 }
   },
   {
+    "code": "const data = []; return {data}; ",
+    "evalExpect": { "data": [] },
+    "safeExpect": { "data": [] }
+  },
+  {
+    "code": "const a = 1, b = 2, c = 3; return {a, b, c}; ",
+    "evalExpect": { "a": 1, "b": 2, "c": 3 },
+    "safeExpect": { "a": 1, "b": 2, "c": 3 }
+  },
+  {
+    "code": "const obj = {x: 10, y: 20}; return {obj}; ",
+    "evalExpect": { "obj": { "x": 10, "y": 20 } },
+    "safeExpect": { "obj": { "x": 10, "y": 20 } }
+  },
+  {
+    "code": "const foo = () => 'bar'; return {foo}; ",
+    "evalExpect": { "foo": "bar" },
+    "safeExpect": { "foo": "bar" }
+  },
+  {
+    "code": "const num = 42, str = 'hello', bool = true, nil = null; return {num, str, bool, nil}; ",
+    "evalExpect": { "num": 42, "str": "hello", "bool": true, "nil": null },
+    "safeExpect": { "num": 42, "str": "hello", "bool": true, "nil": null }
+  },
+  {
+    "code": "const a = 1; return {a, b: 2}; ",
+    "evalExpect": { "a": 1, "b": 2 },
+    "safeExpect": { "a": 1, "b": 2 }
+  },
+  {
     "code": "test.b = test2 - test[0]() - test[0]()",
     "evalExpect": -1,
     "safeExpect": -1

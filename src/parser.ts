@@ -368,7 +368,7 @@ export const expectTypes = {
   expFunction: {
     types: {
       function:
-        /^(async\s+)?function(\s*[a-zA-Z$_][a-zA-Z\d$_]*)\s*\(\s*((\.\.\.)?\s*[a-zA-Z$_][a-zA-Z\d$_]*(\s*,\s*(\.\.\.)?\s*[a-zA-Z$_][a-zA-Z\d$_]*)*)?\s*\)\s*{/,
+        /^(async\s+)?function(\s*[a-zA-Z$_][a-zA-Z\d$_]*)?\s*\(\s*((\.\.\.)?\s*[a-zA-Z$_][a-zA-Z\d$_]*(\s*,\s*(\.\.\.)?\s*[a-zA-Z$_][a-zA-Z\d$_]*)*)?\s*\)\s*(\{|:)/,
     },
     next: ['expEdge', 'expEnd'],
   },
@@ -649,12 +649,29 @@ setLispType(
               new CodeString('function ' + str.toString().replace(key, ''))
             );
           } else {
-            const extract = restOfExp(constants, str, [/^:/]);
-            key = lispify(constants, extract, [...next, 'spreadObject']) as Prop;
-            if (key[0] === LispType.Prop) {
-              key = (key as Prop)[2];
+            // 检查是否有冒号分隔符，判断是普通键值对还是属性缩写
+            const strValue = str.toString();
+            const colonIndex = strValue.indexOf(':');
+            if (colonIndex !== -1) {
+              // 普通键值对
+              const extract = restOfExp(constants, str, [/^:/]);
+              key = lispify(constants, extract, [...next, 'spreadObject']) as Prop;
+              if (key[0] === LispType.Prop) {
+                key = (key as Prop)[2];
+              }
+              value = lispify(constants, str.substring(extract.length + 1));
+            } else {
+              // 属性缩写：key和value相同
+              key = strValue;
+              // 检查是否为函数，如果是函数则添加()转换为函数调用
+              const isFunction = expectTypes.expFunction.types.function.exec('function ' + str);
+              if (isFunction) {
+                value = lispify(constants, new CodeString(str + '()'));
+              } else {
+                // 直接使用变量值
+                value = lispify(constants, str);
+              }
             }
-            value = lispify(constants, str.substring(extract.length + 1));
           }
           return createLisp<KeyVal>({
             op: LispType.KeyVal,
