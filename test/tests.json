@@ -30,6 +30,27 @@
     "safeExpect": { "aa": 1, "b": 3 }
   },
   {
+    "code": "const data = []; return {data}; ",
+    "evalExpect": { "data": [] },
+    "safeExpect": { "data": [] }
+  },
+  {
+    "code": "const a = 1; const b = 2; return {a, b}; ",
+    "evalExpect": { "a": 1, "b": 2 },
+    "safeExpect": { "a": 1, "b": 2 }
+  },
+  {
+    "code": "const x = 'hello'; const y = 'world'; return {x, y, z: x + ' ' + y}; ",
+    "evalExpect": { "x": "hello", "y": "world", "z": "hello world" },
+    "safeExpect": { "x": "hello", "y": "world", "z": "hello world" }
+  },
+  {
+    "code": "const obj = {a: 1}; const arr = [1, 2, 3]; return {obj, arr}; ",
+    "evalExpect": { "obj": { "a": 1 }, "arr": [1, 2, 3] },
+    "safeExpect": { "obj": { "a": 1 }, "arr": [1, 2, 3] }
+  },
+
+  {
     "code": "test.b = test2 - test[0]() - test[0]()",
     "evalExpect": -1,
     "safeExpect": -1
