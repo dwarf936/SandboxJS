@@ -443,6 +443,7 @@ export const enum LispType {
   DecrementAfter,
   And,
   Or,
+  NullishCoalescing,
   StrictNotEqual,
   StrictEqual,
   Plus,
