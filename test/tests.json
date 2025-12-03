@@ -45,6 +45,68 @@
     "safeExpect": 174
   },
   {
+    "code": "undefined ?? 'default'",
+    "evalExpect": "default",
+    "safeExpect": "default"
+  },
+  {
+    "code": "null ?? 'default'",
+    "evalExpect": "default",
+    "safeExpect": "default"
+  },
+  {
+    "code": "false ?? 'default'",
+    "evalExpect": false,
+    "safeExpect": false
+  },
+  {
+    "code": "0 ?? 'default'",
+    "evalExpect": 0,
+    "safeExpect": 0
+  },
+  {
+    "code": "'' ?? 'default'",
+    "evalExpect": "",
+    "safeExpect": ""
+  },
+  {
+    "code": "'value' ?? 'default'",
+    "evalExpect": "value",
+    "safeExpect": "value"
+  },
+  {
+    "code": "1 ?? 2",
+    "evalExpect": 1,
+    "safeExpect": 1
+  },
+  {
+    "code": "{} ?? 'default'",
+    "evalExpect": {},
+    "safeExpect": {}
+  },
+  {
+    "code": "[] ?? 'default'",
+    "evalExpect": [],
+    "safeExpect": []
+  },
+
+
+  {
+    "code": "undefined ?? null ?? 'default'",
+    "evalExpect": "default",
+    "safeExpect": "default"
+  },
+  {
+    "code": "1 ?? 2 ?? 3",
+    "evalExpect": 1,
+    "safeExpect": 1
+  },
+  {
+    "code": "false ?? true ?? false",
+    "evalExpect": false,
+    "safeExpect": false
+  },
+  {
     "code": "1+2*4/5-6+7/8 % 9+10-11-12/13*14",
     "evalExpect": -16.448076923076925,
     "safeExpect": -16.448076923076925
