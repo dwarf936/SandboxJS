@@ -1,5 +1,75 @@
 [
   {
+    "code": "null ?? 'default'",
+    "evalExpect": "default",
+    "safeExpect": "default"
+  },
+  {
+    "code": "undefined ?? 'default'",
+    "evalExpect": "default",
+    "safeExpect": "default"
+  },
+  {
+    "code": "false ?? 'default'",
+    "evalExpect": false,
+    "safeExpect": false
+  },
+  {
+    "code": "0 ?? 'default'",
+    "evalExpect": 0,
+    "safeExpect": 0
+  },
+  {
+    "code": "'' ?? 'default'",
+    "evalExpect": "",
+    "safeExpect": ""
+  },
+  {
+    "code": "NaN ?? 'default'",
+    "evalExpect": null,
+    "safeExpect": "NaN"
+  },
+  {
+    "code": "'value' ?? 'default'",
+    "evalExpect": "value",
+    "safeExpect": "value"
+  },
+  {
+    "code": "123 ?? 'default'",
+    "evalExpect": 123,
+    "safeExpect": 123
+  },
+  {
+    "code": "{} ?? 'default'",
+    "evalExpect": {},
+    "safeExpect": {}
+  },
+  {
+    "code": "[] ?? 'default'",
+    "evalExpect": [],
+    "safeExpect": []
+  },
+  {
+    "code": "(() => 'function')() ?? 'default'",
+    "evalExpect": "function",
+    "safeExpect": "function"
+  },
+  {
+    "code": "null ?? undefined ?? 'default'",
+    "evalExpect": "default",
+    "safeExpect": "default"
+  },
+  {
+    "code": "'first' ?? 'second' ?? 'third'",
+    "evalExpect": "first",
+    "safeExpect": "first"
+  },
+  {
+    "code": "undefined ?? null ?? 0 ?? 'default'",
+    "evalExpect": 0,
+    "safeExpect": 0
+  },
+  {
     "code": "`${type}`",
     "evalExpect": "eval",
     "safeExpect": "Sandbox"

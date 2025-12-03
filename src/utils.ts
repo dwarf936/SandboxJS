@@ -498,6 +498,7 @@ export const enum LispType {
   BigInt,
   LiteralIndex,
   RegexIndex,
+  NullishCoalescing,
   LoopAction,
   Void,
   True,
