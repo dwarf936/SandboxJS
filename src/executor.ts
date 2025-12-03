@@ -267,7 +267,7 @@ const arrayChange = new Set([
 ]);
 
 export class KeyVal {
-  constructor(public key: string | SpreadObject, public val: unknown) {}
+  constructor(public key: string | SpreadObject, public val: Lisp) {}
 }
 
 export class SpreadObject {
@@ -516,21 +516,50 @@ addOps(LispType.Call, (exec, done, ticks, a, b: Lisp[], obj, context) => {
   done(undefined, obj.context[obj.prop](...vals));
 });
 
-addOps(LispType.CreateObject, (exec, done, ticks, a, b: KeyVal[]) => {
+addOps(LispType.CreateObject, (exec, done, ticks, a, b: KeyVal[], obj, context, scope) => {
   let res = {} as any;
+  let processed = 0;
+  const total = b.length;
+
+  if (total === 0) {
+    done(undefined, res);
+    return;
+  }
+
   for (const item of b) {
     if (item.key instanceof SpreadObject) {
       res = { ...res, ...item.key.item };
+      processed++;
+      if (processed === total) {
+        done(undefined, res);
+      }
     } else {
-      res[item.key] = item.val;
+      // 执行value部分的代码
+      exec(ticks, item.val, scope, context, (err, val) => {
+        if (err) {
+          done(err);
+          return;
+        }
+        res[item.key as string] = val;
+        processed++;
+        if (processed === total) {
+          done(undefined, res);
+        }
+      });
     }
   }
-  done(undefined, res);
 });
 
-addOps(LispType.KeyVal, (exec, done, ticks, a: string, b: LispItem) =>
-  done(undefined, new KeyVal(a, b))
-);
+addOps(LispType.KeyVal, (exec, done, ticks, a: string, b: Lisp, obj, context, scope) => {
+  // 执行value部分的代码
+  exec(ticks, b, scope, context, (err, val) => {
+    if (err) {
+      done(err);
+    } else {
+      done(undefined, new KeyVal(a, val));
+    }
+  });
+});
 
 addOps(LispType.CreateArray, (exec, done, ticks, a, b: Lisp[], obj, context) => {
   const items = b
