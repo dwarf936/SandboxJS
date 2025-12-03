@@ -649,12 +649,25 @@ setLispType(
               new CodeString('function ' + str.toString().replace(key, ''))
             );
           } else {
-            const extract = restOfExp(constants, str, [/^:/]);
-            key = lispify(constants, extract, [...next, 'spreadObject']) as Prop;
-            if (key[0] === LispType.Prop) {
-              key = (key as Prop)[2];
+            const colonIndex = str.toString().indexOf(':');
+            if (colonIndex !== -1) {
+              // 有冒号，处理为键:值对
+              const extract = restOfExp(constants, str, [/^:/]);
+              key = lispify(constants, extract, [...next, 'spreadObject']) as Prop;
+              if (key[0] === LispType.Prop) {
+                key = (key as Prop)[2];
+              }
+              value = lispify(constants, str.substring(extract.length + 1));
+            } else {
+              // 没有冒号，处理为属性缩写形式
+              const extract = restOfExp(constants, str, []);
+              key = lispify(constants, extract, [...next, 'spreadObject']) as Prop;
+              if (key[0] === LispType.Prop) {
+                key = (key as Prop)[2];
+              }
+              // 缩写形式，value 等于 key 对应的 Prop
+              value = lispify(constants, extract, [...next, 'spreadObject']);
             }
-            value = lispify(constants, str.substring(extract.length + 1));
           }
           return createLisp<KeyVal>({
             op: LispType.KeyVal,
