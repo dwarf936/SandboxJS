@@ -798,5 +798,10 @@
     "code": "let c = 0; for (let i = 0; i < 10; i++) {c++} return c",
     "evalExpect": 10,
     "safeExpect": 10
+  },
+  {
+    "code": "Object.defineProperty({ a: 1 }, 'a', { value: 2 }).a",
+    "evalExpect": 2,
+    "safeExpect": 2
   }
 ]

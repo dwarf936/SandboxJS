@@ -762,6 +762,36 @@ addOps(LispType.Delete, (exec, done, ticks, a, b, obj, context, scope, bobj: Pro
   done(undefined, delete bobj.context?.[bobj.prop]);
 });
 
+addOps(LispType.DefineProperty, (exec, done, ticks, a, b: Lisp[], obj, context, scope) => {
+  // Evaluate target first
+  exec(ticks, b[0], scope, context, (err, target) => {
+    if (err) return done(err);
+    
+    // Evaluate prop next
+    exec(ticks, b[1], scope, context, (err, prop) => {
+      if (err) return done(err);
+      
+      // Evaluate descriptor last
+      exec(ticks, b[2], scope, context, (err, descriptor) => {
+        if (err) return done(err);
+        
+        // Now call Object.defineProperty with evaluated arguments
+        Object.defineProperty(target, prop as PropertyKey, descriptor);
+        
+        // If there's a chained property access, evaluate it
+        if (a && Array.isArray(a) && a[0] === LispType.Prop) {
+          // Create a new Prop lisp item with the target as the object
+          const newProp = [LispType.Prop, target, a[2]];
+          exec(ticks, newProp, scope, context, done);
+        } else {
+          // Otherwise, return the target
+          done(undefined, target);
+        }
+      });
+    });
+  });
+});
+
 addOps(LispType.Return, (exec, done, ticks, a, b) => done(undefined, b));
 
 addOps(LispType.Var, (exec, done, ticks, a: string, b: LispItem, obj, context, scope) => {

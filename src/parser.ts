@@ -122,6 +122,7 @@ export type Try = DefineLisp<LispType.Try, Lisp[], LispItem>;
 export type Void = DefineLisp<LispType.Void, Lisp, LispType.None>;
 export type Await = DefineLisp<LispType.Await, Lisp, LispType.None>;
 export type New = DefineLisp<LispType.New, Lisp, Lisp[]>;
+export type DefineProperty = DefineLisp<LispType.DefineProperty, Lisp, Lisp[]>;
 export type None = DefineLisp<LispType.None, LispType.None, LispType.None>;
 
 export type LispFamily =
@@ -212,6 +213,7 @@ export type LispFamily =
   | Void
   | Await
   | New
+  | DefineProperty
   | None;
 
 export interface IRegEx {
@@ -664,7 +666,23 @@ setLispType(
         });
         break;
     }
-    const lisptype = (
+    // Check if this is an Object.defineProperty call
+    let isDefinePropertyCall = false;
+    if (type === 'call' && Array.isArray(ctx.lispTree) && ctx.lispTree[0] === LispType.Prop) {
+      const propName = ctx.lispTree[2];
+      console.log('Found property call:', propName);
+      if (propName === 'defineProperty') {
+        console.log('Found defineProperty call');
+        const objProp = ctx.lispTree[1];
+        console.log('Object property:', objProp);
+        if (Array.isArray(objProp) && objProp[0] === LispType.GlobalSymbol && objProp[2] === 'Object') {
+          console.log('Found Object.defineProperty call');
+          isDefinePropertyCall = true;
+        }
+      }
+    }
+
+    let lisptype = (
       type === 'arrayProp'
         ? res[1]
           ? LispType.PropOptional
@@ -675,6 +693,12 @@ setLispType(
           : LispType.Call
         : typesCreate[type]
     ) as (typeof typesCreate)[keyof typeof typesCreate];
+
+    // If it's an Object.defineProperty call, use DefineProperty type instead of Call
+    if (isDefinePropertyCall) {
+      lisptype = LispType.DefineProperty;
+    }
+
     ctx.lispTree = lispify(
       constants,
       part.substring(i + 1),
