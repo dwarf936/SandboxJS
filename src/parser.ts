@@ -122,6 +122,7 @@ export type Try = DefineLisp<LispType.Try, Lisp[], LispItem>;
 export type Void = DefineLisp<LispType.Void, Lisp, LispType.None>;
 export type Await = DefineLisp<LispType.Await, Lisp, LispType.None>;
 export type New = DefineLisp<LispType.New, Lisp, Lisp[]>;
+export type DefineProperty = DefineLisp<LispType.DefineProperty, Lisp, Lisp[]>;
 export type None = DefineLisp<LispType.None, LispType.None, LispType.None>;
 
 export type LispFamily =
@@ -310,11 +311,12 @@ export const expectTypes = {
       arrayProp: /^(\?\.)?\[/,
       dot: /^(\?)?\.(?=\s*[a-zA-Z$_])/,
     },
-    next: ['splitter', 'assignment', 'expEdge', 'dot', 'inlineIf', 'expEnd'],
+    next: ['splitter', 'assignment', 'expEdge', 'dot', 'inlineIf', 'expEnd', 'defineProperty'],
   },
   prop: {
     types: {
       prop: /^[a-zA-Z$_][a-zA-Z\d$_]*/,
+      defineProperty: /^defineProperty(?![\w$])/,
     },
     next: ['splitter', 'assignment', 'expEdge', 'dot', 'inlineIf', 'expEnd'],
   },
@@ -371,6 +373,12 @@ export const expectTypes = {
         /^(async\s+)?function(\s*[a-zA-Z$_][a-zA-Z\d$_]*)\s*\(\s*((\.\.\.)?\s*[a-zA-Z$_][a-zA-Z\d$_]*(\s*,\s*(\.\.\.)?\s*[a-zA-Z$_][a-zA-Z\d$_]*)*)?\s*\)\s*{/,
     },
     next: ['expEdge', 'expEnd'],
+  },
+  defineProperty: {
+    types: {
+      defineProperty: /^defineProperty(?![\w$])/,
+    },
+    next: ['call'],
   },
   expSingle: {
     types: {
@@ -1089,6 +1097,38 @@ setLispType(['return', 'throw'] as const, (constants, type, part, res, expect, c
     a: LispType.None,
     b: lispifyExpr(constants, part.substring(res[0].length)),
   });
+});
+
+setLispType(['defineProperty'] as const, (constants, type, part, res, expect, ctx) => {
+  let extract = emptyString;
+  const arg: CodeString[] = [];
+  let end = false;
+  let i = res[0].length;
+  const start = i;
+  while (i < part.length && !end) {
+    extract = restOfExp(constants, part.substring(i), [/^\)/, /^,/]);
+    i += extract.length;
+    if (extract.trim().length) {
+      arg.push(extract);
+    }
+    if (part.char(i) !== ',') {
+      end = true;
+    } else {
+      i++;
+    }
+  }
+  const next = ['value', 'modifier', 'prop', 'incrementerBefore', 'expEnd'];
+  const l = arg.map((e) => lispify(constants, e, [...next, 'spreadArray']));
+  ctx.lispTree = lispify(
+    constants,
+    part.substring(i + 1),
+    expectTypes[expect].next,
+    createLisp<DefineProperty>({
+      op: LispType.DefineProperty,
+      a: ctx.lispTree,
+      b: l,
+    })
+  );
 });
 
 setLispType(
