@@ -95,6 +95,11 @@
     "safeExpect": ["\\", "Ù", "\n", "\r", "\u2028", "\u2029"]
   },
   {
+    "code": "Object.defineProperty({ a: 1 }, 'a', { value: 2 }).a",
+    "evalExpect": 2,
+    "safeExpect": 2
+  },
+  {
     "code": "bypassed=1",
     "evalExpect": "error",
     "safeExpect": "/bypassed is not defined/"
