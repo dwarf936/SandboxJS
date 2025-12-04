@@ -501,6 +501,7 @@ export const enum LispType {
   LoopAction,
   Void,
   True,
+  DefineProperty,
 
   LispEnumSize,
 }
