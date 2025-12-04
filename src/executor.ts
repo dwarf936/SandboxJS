@@ -1094,6 +1094,17 @@ addOps(LispType.Throw, (exec, done, ticks, a, b) => {
 addOps(LispType.Expression, (exec, done, ticks, a: unknown[]) => done(undefined, a.pop()));
 addOps(LispType.None, (exec, done) => done());
 
+addOps(
+  LispType.DefineProperty,
+  (exec, done, ticks, a: unknown, b: unknown[], obj, context) => {
+    const target = valueOrProp(a, context);
+    const propertyName = valueOrProp(b[0], context);
+    const descriptor = valueOrProp(b[1], context);
+    Object.defineProperty(target, propertyName, descriptor);
+    done(undefined, target);
+  }
+);
+
 function valueOrProp(a: unknown, context: IExecContext): any {
   if (a instanceof Prop) return a.get(context);
   if (a === optional) return undefined;
