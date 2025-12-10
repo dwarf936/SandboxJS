@@ -177,6 +177,7 @@ export default class SandboxExec {
         'toString',
         'valueOf',
         'values',
+        'defineProperty',
       ])
     );
     return map;

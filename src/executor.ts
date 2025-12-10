@@ -513,6 +513,28 @@ addOps(LispType.Call, (exec, done, ticks, a, b: Lisp[], obj, context) => {
     }
   }
   obj.get(context);
+  
+  // 特殊处理 Object.defineProperty
+  if (obj.context === Object && obj.prop === 'defineProperty') {
+    if (vals.length >= 2) {
+      const target = vals[0];
+      const propertyKey = vals[1];
+      const attributes = vals[2] || {};
+      
+      // 检查目标是否是对象
+      if (typeof target !== 'object' || target === null) {
+        throw new TypeError('Cannot define property on a non-object');
+      }
+      
+      // 定义属性
+      Object.defineProperty(target, propertyKey, attributes);
+      
+      // 返回目标对象
+      done(undefined, target);
+      return;
+    }
+  }
+  
   done(undefined, obj.context[obj.prop](...vals));
 });
 
